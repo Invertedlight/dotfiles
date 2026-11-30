@@ -39,7 +39,8 @@ Host devpod-1.skynet
 Host github.com
   User git
 
-# Keep idle sessions alive and drop dead ones after ~90s. Must stay last.
+# Keep idle sessions alive and drop dead ones after ~120s. Must stay last.
 Host *
   ServerAliveInterval 30
-  ServerAliveCountMax 3
+  ServerAliveCountMax 4
+  TCPKeepAlive yes
