@@ -1,0 +1,55 @@
+#!/bin/sh
+# chezmoi modify script for ~/.gitconfig.
+#
+# `gh auth setup-git` on the Mac recorded the mise shim as an absolute path
+# (`/Users/cyberstar/.local/share/mise/shims/gh`). Git then runs that path on
+# Linux DevPods, so `git push` fails with "not found". Rewrite those helpers
+# to the portable form `gh auth setup-git` writes for a bare `gh` command:
+#
+#   helper =
+#   helper = !gh auth git-credential
+#
+# Empty `helper =` reset lines are left untouched. Any other hard-coded
+# `/Users/cyberstar` path is rewritten to `~`. All remaining lines pass through.
+# If a GitHub or gist credential section is missing, it is appended.
+
+set -eu
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+
+awk '
+{
+  original = $0
+  if (original ~ /^[ \t]*helper[ \t]*=/) {
+    value = original
+    sub(/^[ \t]*helper[ \t]*=[ \t]*/, "", value)
+    if (value ~ /shims\/gh/ || value ~ /\/Users\/cyberstar\/[^ \t]*\/gh([ \t]|$)/) {
+      match(original, /^[ \t]*helper[ \t]*=[ \t]*/)
+      prefix = substr(original, 1, RLENGTH)
+      printf "%s%s\n", prefix, "!gh auth git-credential"
+      next
+    }
+  }
+  if (index(original, "/Users/cyberstar") > 0) {
+    gsub("/Users/cyberstar", "~", original)
+  }
+  print original
+}
+' > "$tmp"
+
+if ! grep -F -q '[credential "https://github.com"]' "$tmp"; then
+  printf '%s\n' \
+    '[credential "https://github.com"]' \
+    '	helper =' \
+    '	helper = !gh auth git-credential' >> "$tmp"
+fi
+
+if ! grep -F -q '[credential "https://gist.github.com"]' "$tmp"; then
+  printf '%s\n' \
+    '[credential "https://gist.github.com"]' \
+    '	helper =' \
+    '	helper = !gh auth git-credential' >> "$tmp"
+fi
+
+cat "$tmp"
