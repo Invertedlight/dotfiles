@@ -1,0 +1,4 @@
+# editor backup / undo / swap files
+*~
+*.un~
+*.swp

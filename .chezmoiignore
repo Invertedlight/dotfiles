@@ -12,6 +12,8 @@ bin/
 **/*~
 *.un~
 **/*.un~
+*.swp
+**/*.swp
 
 # WezTerm is only used on the Macs; skip it on Linux servers.
 # Patterns match destination paths (e.g. .config/wezterm), not source names.
