@@ -113,7 +113,7 @@ set -o emacs
 # Homebrew: only if installed (idempotent, no-op when brew is missing)
 [ -r "$HOME/.config/shell/brew-env.sh" ] && . "$HOME/.config/shell/brew-env.sh"
 
-export PATH="$HOME/.local/bin/:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 
@@ -144,7 +144,7 @@ fi
 # Keep Homebrew ahead of Rancher Desktop's bundled CLIs (docker, kubectl, helm),
 # with ~/.local/bin still first; typeset -U drops duplicate entries. (2026-10-28)
 [ -r "$HOME/.config/shell/brew-env.sh" ] && . "$HOME/.config/shell/brew-env.sh"
-path=("$HOME/.local/bin/" $path)
+path=("$HOME/.local/bin" $path)
 typeset -U path PATH
 
 if type brew &>/dev/null; then

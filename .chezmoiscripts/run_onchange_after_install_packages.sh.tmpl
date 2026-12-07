@@ -1,4 +1,17 @@
 #!/bin/bash
 # packages hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
-$HOME/.local/bin/mise trust $HOME/.config/mise/config.toml && $HOME/.local/bin/mise install
-
+# Find mise: Homebrew on macOS (/opt/homebrew), otherwise the chezmoi-installed
+# copy in ~/.local/bin (Linux), otherwise whatever is on PATH. (2026-12-07)
+mise_bin=""
+if [ "$(uname -s)" = "Darwin" ] && [ -x /opt/homebrew/bin/mise ]; then
+  mise_bin=/opt/homebrew/bin/mise
+elif [ -x "$HOME/.local/bin/mise" ]; then
+  mise_bin="$HOME/.local/bin/mise"
+elif command -v mise >/dev/null 2>&1; then
+  mise_bin="$(command -v mise)"
+fi
+if [ -z "$mise_bin" ]; then
+  echo "mise not found; skipping mise install" >&2
+  exit 0
+fi
+"$mise_bin" trust "$HOME/.config/mise/config.toml" && "$mise_bin" install
