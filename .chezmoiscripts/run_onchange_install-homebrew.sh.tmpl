@@ -1,9 +1,14 @@
 #!/bin/bash
+# chezmoi:onchange uid={{ .chezmoi.uid }}
 # Install Homebrew on macOS or Linux if it is missing.  Managed by chezmoi.
 #
-# Runs on every `chezmoi apply` but is idempotent: it exits immediately when
-# brew already exists at the platform's standard prefix.  It never fails the
-# apply; problems are reported as a "homebrew:" message and skipped.
+# Runs when its rendered content changes (run_onchange_), and is idempotent: it
+# exits immediately when brew already exists at the platform's standard prefix.
+# The state line above includes the uid, so a DevPod bootstrap that runs as root
+# (and skips) renders differently from the normal user's apply, which then runs
+# again and installs Homebrew. (2026-12-07; was run_after_, which showed as
+# pending in `chezmoi status` on every apply.)
+# It never fails the apply; problems are reported as a "homebrew:" message and skipped.
 #
 #   macOS : /opt/homebrew (Apple Silicon) or /usr/local (Intel)
 #   Linux : /home/linuxbrew/.linuxbrew  (prereqs: build-essential procps curl file git)
