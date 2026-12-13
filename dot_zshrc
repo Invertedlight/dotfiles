@@ -145,6 +145,10 @@ fi
 # with ~/.local/bin still first; typeset -U drops duplicate entries. (2026-10-28)
 [ -r "$HOME/.config/shell/brew-env.sh" ] && . "$HOME/.config/shell/brew-env.sh"
 path=("$HOME/.local/bin" $path)
+# Put mise shims right after Homebrew so mise tools (e.g. helm) are not shadowed
+# by Rancher Desktop's ~/.rd/bin, while Homebrew keeps priority. (2026-12-13)
+path=(${path:#$HOME/.local/share/mise/shims}); i=${path[(Ie)/opt/homebrew/sbin]}; path=($path[1,$i] $HOME/.local/share/mise/shims $path[$((i+1)),-1])
+unset i
 typeset -U path PATH
 
 if type brew &>/dev/null; then
@@ -344,6 +348,8 @@ bindkey '^[f' forward-word
 bindkey '^[[1;3C' forward-word
  
 alias c='chezmoi'
+# cd into the chezmoi source dir in this shell (chezmoi cd opens a subshell) (2026-12-13)
+czcd() { cd "$(chezmoi source-path)" || return; }
 alias ccd='c cd'
 alias t='cd ~/repos/test-code'
 alias dp='devpod up . --recreate'
