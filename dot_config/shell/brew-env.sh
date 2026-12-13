@@ -6,6 +6,7 @@
 #   macOS : /opt/homebrew (Apple Silicon), /usr/local (Intel); /opt/homebrew wins
 #           and is kept ahead of /usr/local/bin when both exist
 #   Linux : /home/linuxbrew/.linuxbrew (default), ~/.linuxbrew (legacy)
+# Also defines alias brew=<full path to brew> when brew is found.
 # Prints nothing and never fails when brew is missing.
 
 # Explicit tests (no word-splitting loop: zsh does not split unquoted vars).
@@ -20,6 +21,10 @@ case "$(uname -s 2>/dev/null)" in
     elif [ -x "$HOME/.linuxbrew/bin/brew" ];         then _dot_brew="$HOME/.linuxbrew/bin/brew"
     fi ;;
 esac
+
+# Remember the brew path for the alias below (_dot_brew is cleared further down
+# when PATH is already set up).
+_dot_brew_alias="$_dot_brew"
 
 if [ -n "$_dot_brew" ]; then
   _dot_brew_prefix="${_dot_brew%/bin/brew}"
@@ -44,4 +49,12 @@ if [ -n "$_dot_brew" ]; then
     eval "$("$_dot_brew" shellenv)"
   fi
 fi
-unset _dot_brew _dot_brew_prefix _dot_new _dot_rest _dot_e
+
+# alias brew -> the full path of the brew found above (macOS /opt/homebrew or
+# /usr/local, Linux /home/linuxbrew/.linuxbrew), only when that file exists.
+# Aliases only matter in interactive shells; defining one elsewhere is harmless.
+if [ -n "$_dot_brew_alias" ]; then
+  alias brew="$_dot_brew_alias"
+fi
+
+unset _dot_brew _dot_brew_alias _dot_brew_prefix _dot_new _dot_rest _dot_e
